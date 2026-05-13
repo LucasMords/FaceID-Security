@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceID Security - Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+  
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary-custom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">
+        <i class="bi bi-person-bounding-box me-2"></i> FaceID Security
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="/">Início</a></li>
+          <li class="nav-item"><a class="nav-link" href="/lista">Pessoas</a></li>
+          <li class="nav-item"><a class="nav-link" href="/historico">Histórico</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="text-center mb-5 fade-in">
+      <h1 class="display-4 fw-bold text-dark">Bem-vindo ao FaceID Security</h1>
+      <p class="lead text-muted">Sistema avançado de reconhecimento facial biométrico.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center fade-in">
+      <div class="col-md-6 col-lg-4">
+        <a href="/cadastro" class="text-decoration-none">
+          <div class="card h-100 border-0 shadow-sm custom-card hover-lift">
+            <div class="card-body text-center p-5">
+              <div class="icon-wrapper bg-primary-subtle text-primary mb-4 mx-auto">
+                <i class="bi bi-person-plus-fill fs-1"></i>
+              </div>
+              <h4 class="card-title fw-bold text-dark">Cadastrar Pessoa</h4>
+              <p class="card-text text-muted">Adicione novos usuários ao sistema com fotos faciais.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <a href="/webcam" class="text-decoration-none">
+          <div class="card h-100 border-0 shadow-sm custom-card hover-lift">
+            <div class="card-body text-center p-5">
+              <div class="icon-wrapper bg-success-subtle text-success mb-4 mx-auto">
+                <i class="bi bi-camera-video-fill fs-1"></i>
+              </div>
+              <h4 class="card-title fw-bold text-dark">Webcam em Tempo Real</h4>
+              <p class="card-text text-muted">Identifique pessoas instantaneamente usando a câmera.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <a href="/upload" class="text-decoration-none">
+          <div class="card h-100 border-0 shadow-sm custom-card hover-lift">
+            <div class="card-body text-center p-5">
+              <div class="icon-wrapper bg-info-subtle text-info mb-4 mx-auto">
+                <i class="bi bi-image-fill fs-1"></i>
+              </div>
+              <h4 class="card-title fw-bold text-dark">Reconhecer por Imagem</h4>
+              <p class="card-text text-muted">Faça upload de uma foto para encontrar correspondências.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

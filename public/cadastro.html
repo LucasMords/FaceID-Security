@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro - FaceID Security</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary-custom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">
+        <i class="bi bi-person-bounding-box me-2"></i> FaceID Security
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Início</a></li>
+          <li class="nav-item"><a class="nav-link" href="/lista">Pessoas</a></li>
+          <li class="nav-item"><a class="nav-link" href="/historico">Histórico</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6 fade-in">
+        <div class="card border-0 shadow custom-card">
+          <div class="card-body p-5">
+            <h2 class="fw-bold mb-4 text-center">Cadastrar Pessoa</h2>
+            
+            <div id="alertMsg" class="alert d-none" role="alert"></div>
+
+            <form id="cadastroForm">
+              <div class="mb-3">
+                <label for="nome" class="form-label fw-bold">Nome Completo</label>
+                <input type="text" class="form-control form-control-lg" id="nome" name="nome" required placeholder="João da Silva">
+              </div>
+              
+              <div class="mb-3">
+                <label for="cpf" class="form-label fw-bold">CPF</label>
+                <input type="text" class="form-control form-control-lg" id="cpf" name="cpf" required placeholder="000.000.000-00">
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-bold d-block">Fotos Faciais</label>
+                
+                <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-upload-tab" data-bs-toggle="pill" data-bs-target="#pills-upload" type="button" role="tab">
+                      <i class="bi bi-upload me-1"></i> Upload
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-webcam-tab" data-bs-toggle="pill" data-bs-target="#pills-webcam" type="button" role="tab">
+                      <i class="bi bi-camera me-1"></i> Tirar Foto
+                    </button>
+                  </li>
+                </ul>
+
+                <div class="tab-content" id="pills-tabContent">
+                  <div class="tab-pane fade show active" id="pills-upload" role="tabpanel">
+                    <input class="form-control" type="file" id="fotos" name="fotos" accept="image/jpeg, image/png" multiple>
+                    <div class="form-text">Selecione um ou mais arquivos.</div>
+                  </div>
+                  <div class="tab-pane fade text-center" id="pills-webcam" role="tabpanel">
+                    <div id="webcamCadastroContainer" class="bg-dark rounded overflow-hidden mb-2 d-none" style="position: relative; aspect-ratio: 4/3;">
+                      <video id="videoCadastro" autoplay playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                    </div>
+                    <div class="d-grid gap-2 d-md-block">
+                      <button type="button" class="btn btn-outline-primary" id="btnLigarWebcam">
+                        <i class="bi bi-power me-1"></i> Ativar Câmera
+                      </button>
+                      <button type="button" class="btn btn-success d-none" id="btnCapturar">
+                        <i class="bi bi-camera-fill me-1"></i> Capturar
+                      </button>
+                      <button type="button" class="btn btn-outline-danger d-none" id="btnDesligarWebcam">
+                        <i class="bi bi-x-circle me-1"></i> Desligar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="previewCapturas" class="mt-3 d-flex flex-wrap gap-2">
+                  <!-- Capturas aparecerão aqui -->
+                </div>
+                <div class="form-text mt-1">As imagens devem conter o rosto visível para gerar os descritores.</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm" id="btnSubmit">
+                <i class="bi bi-person-plus-fill me-2"></i> Salvar Cadastro
+              </button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', setupCadastroWebcam);
+  </script>
+</body>
+</html>
