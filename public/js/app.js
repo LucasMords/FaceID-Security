@@ -322,6 +322,12 @@ function setupUploadPage() {
                     `;
                 });
                 resultado.innerHTML = html;
+                
+                // Mostra o veredito para o primeiro resultado encontrado
+                const melhorMatch = data.find(r => r.encontrado) || data[0];
+                if (melhorMatch) {
+                    showVeredito(melhorMatch, preview.src);
+                }
             }
         } catch (error) {
             resultado.classList.remove('d-none');
@@ -383,6 +389,7 @@ if (btnStartWebcam) {
         
         const ctx = overlayCanvas.getContext('2d');
         ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        tentativasDesconhecido = 0;
     });
 }
 
@@ -411,20 +418,52 @@ async function enviarFrame() {
     }
 }
 
+let tentativasDesconhecido = 0;
+
 function renderResultadosWebcam(data) {
     const ctx = overlayCanvas.getContext('2d');
     ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
 
     if (!data || data.length === 0) {
         resultadoWebcam.innerHTML = '<p class="text-muted">Buscando rostos...</p>';
+        tentativasDesconhecido = 0; // Reseta se não houver ninguém
         return;
     }
 
     let html = '';
+    let algumEncontrado = false;
+
     data.forEach(r => {
         const colorHtml = r.encontrado ? 'success' : 'danger';
         const strokeColor = r.encontrado ? '#198754' : '#dc3545';
         
+        if (r.encontrado) algumEncontrado = true;
+
+        // Se encontrar alguém com confiança razoável, pausa e mostra o veredito
+        if (r.encontrado && r.confianca > 60 && !document.getElementById('vereditoModal').classList.contains('show')) {
+            // Pausa a detecção para o usuário ver o resultado e gerar relatório
+            clearInterval(detectionInterval);
+            
+            // Captura o frame atual para o relatório
+            const canvasCap = document.createElement('canvas');
+            canvasCap.width = videoElement.videoWidth;
+            canvasCap.height = videoElement.videoHeight;
+            const ctxCap = canvasCap.getContext('2d');
+            ctxCap.drawImage(videoElement, 0, 0);
+            const frameBase64 = canvasCap.toDataURL('image/jpeg');
+            
+            showVeredito(r, frameBase64);
+            
+            // Adiciona evento para retomar quando fechar o modal
+            const modalEl = document.getElementById('vereditoModal');
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                if (videoStream && !videoElement.paused) {
+                    clearInterval(detectionInterval);
+                    detectionInterval = setInterval(enviarFrame, 1000);
+                }
+            }, { once: true });
+        }
+
         // Draw box on canvas
         if (r.localizacao) {
             const { x, y, width, height } = r.localizacao;
@@ -448,6 +487,85 @@ function renderResultadosWebcam(data) {
             </div>
         `;
     });
+
+    // Lógica para Desconhecidos: Se detectou rosto mas ninguém foi identificado por 5 segundos
+    if (!algumEncontrado && data.length > 0) {
+        tentativasDesconhecido++;
+        if (tentativasDesconhecido >= 5 && !document.getElementById('vereditoModal').classList.contains('show')) {
+            tentativasDesconhecido = 0;
+            clearInterval(detectionInterval);
+            
+            const canvasCap = document.createElement('canvas');
+            canvasCap.width = videoElement.videoWidth;
+            canvasCap.height = videoElement.videoHeight;
+            const ctxCap = canvasCap.getContext('2d');
+            ctxCap.drawImage(videoElement, 0, 0);
+            const frameBase64 = canvasCap.toDataURL('image/jpeg');
+
+            showVeredito({ encontrado: false, nome: 'Desconhecido', confianca: 0 }, frameBase64);
+
+            const modalEl = document.getElementById('vereditoModal');
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                if (videoStream && !videoElement.paused) {
+                    clearInterval(detectionInterval);
+                    detectionInterval = setInterval(enviarFrame, 1000);
+                }
+            }, { once: true });
+        }
+    } else if (algumEncontrado) {
+        tentativasDesconhecido = 0;
+    }
     
     resultadoWebcam.innerHTML = html;
 }
+
+function showVeredito(resultado, imagemBase64) {
+    const modalEl = document.getElementById('vereditoModal');
+    if (!modalEl) return;
+
+    // Remove instâncias anteriores do modal se existirem
+    const existingModal = bootstrap.Modal.getInstance(modalEl);
+    if (existingModal) existingModal.dispose();
+
+    const modal = new bootstrap.Modal(modalEl);
+    
+    const header = document.getElementById('vereditoHeader');
+    const icon = document.getElementById('vereditoIcon');
+    const nome = document.getElementById('vereditoNome');
+    const status = document.getElementById('vereditoStatus');
+    const confianca = document.getElementById('vereditoConfianca');
+    const data = document.getElementById('vereditoData');
+    const imgEl = document.getElementById('vereditoImagem');
+
+    if (resultado.encontrado) {
+        header.className = 'modal-header bg-success text-white';
+        icon.innerHTML = '<i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>';
+        nome.innerText = resultado.nome;
+        nome.className = 'fw-bold mb-1 text-success';
+        status.innerText = 'ACESSO AUTORIZADO';
+        status.className = 'lead mb-4 fw-bold text-success';
+    } else {
+        header.className = 'modal-header bg-danger text-white';
+        icon.innerHTML = '<i class="bi bi-x-circle-fill text-danger" style="font-size: 5rem;"></i>';
+        nome.innerText = 'Desconhecido';
+        nome.className = 'fw-bold mb-1 text-danger';
+        status.innerText = 'ACESSO NEGADO';
+        status.className = 'lead mb-4 fw-bold text-danger';
+    }
+
+    if (imagemBase64 && imgEl) {
+        imgEl.src = imagemBase64;
+        imgEl.style.display = 'inline-block';
+    } else if (imgEl) {
+        imgEl.style.display = 'none';
+    }
+
+    confianca.innerText = (resultado.confianca || 0) + '%';
+    data.innerText = new Date().toLocaleString();
+
+    modal.show();
+}
+
+window.imprimirRelatorio = function() {
+    window.print();
+};

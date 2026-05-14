@@ -74,3 +74,37 @@ canvas.overlay {
   transform: translateX(-50%);
   z-index: 10;
 }
+
+/* Estilos de Impressão para o Relatório */
+@media print {
+    nav, button, .navbar, .alert, #webcamContainer, #resultadoWebcam, .container h2 {
+        display: none !important;
+    }
+    .modal-header, .modal-footer {
+        display: none !important;
+    }
+    #vereditoModal {
+        position: static !important;
+        display: block !important;
+        opacity: 1 !important;
+    }
+    .modal-dialog {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    #printableVeredito {
+        padding: 40px !important;
+        border: 2px solid #eee;
+        border-radius: 15px;
+    }
+    #printableVeredito::before {
+        content: "RELATÓRIO DE IDENTIFICAÇÃO BIOMÉTRICA";
+        display: block;
+        font-weight: bold;
+        font-size: 24px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #3b82f6;
+        padding-bottom: 10px;
+        color: #1e3a8a;
+    }
+}
